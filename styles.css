@@ -776,3 +776,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-reduced-motion: reduce) { .press-card { transition: none; } .press-card:hover { transform: none; } }
 .tb-clips { grid-template-columns: repeat(4, minmax(0, 15rem)); }
 .tb-pdf-size { display: block; margin-top: .125rem; font-size: .8125rem; color: var(--sky); }
+
+/* ---------- social media icons ---------- */
+.social-list { list-style: none; margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
+.social-list[hidden] { display: none; }
+.social-link { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 2px solid var(--ink); color: var(--ink); transition: background-color .15s, color .15s, border-color .15s, transform .15s; }
+.social-link svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.social-link:hover, .social-link:focus-visible { background: var(--ink); color: var(--gold); transform: translateY(-2px); }
+.footer-social { display: grid; gap: 1.25rem; align-content: start; }
+.social-list--footer { margin-top: 0; gap: .625rem; }
+.social-list--footer .social-link { width: 2.5rem; height: 2.5rem; border: 1px solid var(--line-dark); color: var(--white); }
+.social-list--footer .social-link svg { width: 1.125rem; height: 1.125rem; }
+.social-list--footer .social-link:hover, .social-list--footer .social-link:focus-visible { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .social-link { transition: none; } .social-link:hover { transform: none; } }

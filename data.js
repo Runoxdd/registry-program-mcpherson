@@ -181,7 +181,16 @@ window.EVENT = {
     { year: "2026", outlet: "Salient Times", title: "McPherson University Advocates AI-Driven Administration, Stresses Human Responsibility at Second Registry Lecture", url: "https://salienttimes.com/2026/11/24/%f0%9d%97%a0%f0%9d%97%b0%f0%9d%97%a3%f0%9d%97%b5%f0%9d%97%b2%f0%9d%97%bf%f0%9d%98%80%f0%9d%97%bc%f0%9d%97%bb-%f0%9d%97%a8%f0%9d%97%bb%f0%9d%97%b6%f0%9d%98%83%f0%9d%97%b2%f0%9d%97%bf%f0%9d%98%80/" },
     { year: "2026", outlet: "Western Post", title: "McPherson University Advocates AI-Driven Administration, Stresses Human Accountability", url: "https://www.westernpost.ng/mcpherson-university-advocates-ai-driven-administration-stresses-human-accountability/" },
     { year: "2026", outlet: "FTN Edu", title: "McPherson Registrar Alawode Highlights Reforms, Staff Development at Annual Lecture", url: "https://ftnedu.ng/2026/11/24/mcpherson-registrar-alawode-highlights-reforms-staff-development-at-annual-lecture/" },
-    { year: "2026", outlet: "MySchoolNews", title: "McU Honours Pioneer Registrar with Meritorious Service Award", url: "https://myschoolnews.ng/mcu-honours-pioneer-registrar-with-meritorious-service-award" }
+    { year: "2026", outlet: "MySchoolNews", title: "McU Honours Pioneer Registrar with Meritorious Service Award", url: "https://myschoolnews.ng/mcu-honours-pioneer-registrar-with-meritorious-service-award" },
+    { year: "2026", outlet: "Daily Topic", title: "McPherson Varsity Second Annual Registry Lecture Advocated AI-Driven Administration", url: "https://www.dailytopic.com.ng/mcpherson-varsity-second-annual-registry-lecture-advocated-ai-driven-administration/" }
+  ],
+
+  /* McU social media (icons in the Enquiries section and the footer) */
+  social: [
+    { key: "facebook", name: "Facebook", handle: "McPherson University", url: "https://www.facebook.com/search/top?q=McPherson%20University" },
+    { key: "youtube", name: "YouTube", handle: "@mcu_handle", url: "https://www.youtube.com/@mcu_handle" },
+    { key: "instagram", name: "Instagram", handle: "@mcuhandle", url: "https://www.instagram.com/mcuhandle/" },
+    { key: "tiktok", name: "TikTok", handle: "@mcuhandle", url: "https://www.tiktok.com/@mcuhandle" }
   ],
 
   throwbacks: [
