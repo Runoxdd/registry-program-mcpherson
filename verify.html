@@ -32,7 +32,7 @@
   <section class="cert-hero">
     <div class="wrap">
       <h1>Verify a Certificate</h1>
-      <p class="cert-lede">Check that a Certificate of Attendance for the 2nd Annual Registry Lecture of McPherson University is genuine.</p>
+      <p class="cert-lede">Check that a Certificate of Participation for the 2nd Annual Registry Lecture of McPherson University is genuine.</p>
     </div>
   </section>
 
@@ -69,7 +69,7 @@
     out.hidden = false; out.className = "verify-result is-" + kind;
     if (kind === "valid") {
       out.innerHTML = '<p class="verify-badge">Valid certificate</p><h2></h2><dl class="verify-dl">' +
-        '<div><dt>Certificate</dt><dd>Certificate of Attendance</dd></div>' +
+        '<div><dt>Certificate</dt><dd>Certificate of Participation</dd></div>' +
         '<div><dt>Event</dt><dd></dd></div><div><dt>Certificate No.</dt><dd></dd></div>' +
         '<div><dt>Issued by</dt><dd>Office of the Registrar, McPherson University</dd></div></dl>';
       out.querySelector("h2").textContent = rec.n;

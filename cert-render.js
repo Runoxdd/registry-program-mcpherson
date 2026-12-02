@@ -15,15 +15,15 @@
   var SANS = '"Archivo", "Helvetica Neue", Arial, sans-serif';
 
   var CERT = {
-    title: "Certificate of Attendance",
+    title: "Certificate of Participation",
     lead: "This is to certify that",
-    line1: "attended the 2nd Annual Registry Lecture of McPherson University,",
-    theme: "“The Smart Registry: Leveraging AI for Efficiency, Compliance & Service Delivery”,",
-    line3: "held on Thursday, 19 November 2026, at the 500-Seater Ultra-modern Lecture Theatre.",
-    signName: "Emi’ Alawode",
+    line1: "attended the 2026 Registry Lecture themed",
+    theme: "“The Smart Registry: Leveraging AI for Efficiency, Compliance & Service Delivery”",
+    line3: "on 19th November 2026.",
+    signName: "Emi’ Alawode, JP",
     signTitle: "Registrar, McPherson University",
-    dateLabel: "19 November 2026",
-    dateTitle: "Date of Lecture",
+    chairName: "Mr. Tokunbo Olakunle",
+    chairTitle: "Chairman, Local Organising Committee",
     verifyHost: "registry-program-mcpherson.vercel.app/verify"
   };
 
@@ -105,17 +105,17 @@
     ctx.textAlign = "center";
 
     // crest
-    var crestH = 210, crestY = 150;
+    var crestH = 270, crestY = 118;
     if (assets.crest) {
       var cw = crestH * assets.crest.width / assets.crest.height;
       ctx.drawImage(assets.crest, cx - cw / 2, crestY, cw, crestH);
     }
 
     // university name
-    ctx.fillStyle = C.ink; ctx.font = "700 46px " + SANS;
-    spaced(ctx, "McPHERSON UNIVERSITY", cx, crestY + crestH + 78, 9);
+    ctx.fillStyle = C.ink; ctx.font = "700 64px " + SANS;
+    spaced(ctx, "McPHERSON UNIVERSITY", cx, crestY + crestH + 92, 11);
     ctx.fillStyle = C.muted; ctx.font = "italic 400 30px " + SERIF;
-    ctx.fillText("Seriki Sotayo, Ogun State, Nigeria  ·  Office of the Registrar", cx, crestY + crestH + 126);
+    ctx.fillText("Seriki Sotayo, Ogun State, Nigeria", cx, crestY + crestH + 142);
 
     // title
     ctx.fillStyle = C.ink; ctx.font = "600 118px " + SERIF;
@@ -159,11 +159,15 @@
     ctx.fillStyle = C.ink; ctx.font = "700 36px " + SANS; ctx.fillText(CERT.signName, lx, baseY + 54);
     ctx.fillStyle = C.muted; ctx.font = "500 28px " + SANS; ctx.fillText(CERT.signTitle, lx, baseY + 94);
 
-    // centre: date
-    ctx.fillStyle = C.ink; ctx.font = "600 40px " + SERIF; ctx.fillText(CERT.dateLabel, cx, baseY - 14);
+    // centre: LOC chairman
+    if (assets.chairSignature) {
+      var ch = 120, cw2 = ch * assets.chairSignature.width / assets.chairSignature.height;
+      ctx.drawImage(assets.chairSignature, cx - cw2 / 2, baseY - ch - 10, cw2, ch);
+    }
     ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(cx - 200, baseY); ctx.lineTo(cx + 200, baseY); ctx.stroke();
-    ctx.fillStyle = C.muted; ctx.font = "500 28px " + SANS; ctx.fillText(CERT.dateTitle, cx, baseY + 54);
+    ctx.beginPath(); ctx.moveTo(cx - 230, baseY); ctx.lineTo(cx + 230, baseY); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.font = "700 36px " + SANS; ctx.fillText(CERT.chairName, cx, baseY + 54);
+    ctx.fillStyle = C.muted; ctx.font = "500 28px " + SANS; ctx.fillText(CERT.chairTitle, cx, baseY + 94);
 
     // right: QR + serial
     var qs = 230, rx = W - e - 42 * MM, qx = rx - qs / 2, qy = baseY - 196;
@@ -180,17 +184,18 @@
     return ensureFonts().then(function () {
       return Promise.all([
         loadImage(opts.crestSrc || "assets/img/crest-hi.png").catch(function () { return null; }),
-        opts.signatureSrc ? loadImage(opts.signatureSrc).catch(function () { return null; }) : null
+        opts.signatureSrc ? loadImage(opts.signatureSrc).catch(function () { return null; }) : null,
+        opts.chairSignatureSrc ? loadImage(opts.chairSignatureSrc).catch(function () { return null; }) : null
       ]);
     }).then(function (imgs) {
-      return draw(canvas, data, { crest: imgs[0], signature: imgs[1] });
+      return draw(canvas, data, { crest: imgs[0], signature: imgs[1], chairSignature: imgs[2] });
     });
   }
 
   function toPdf(canvas, filename) {
     var doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
     doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 297, 210);
-    doc.setProperties({ title: "Certificate of Attendance, 2nd Annual Registry Lecture", creator: "McPherson University Registry" });
+    doc.setProperties({ title: "Certificate of Participation, 2026 Registry Lecture", creator: "McPherson University Registry" });
     doc.save(filename);
   }
 
