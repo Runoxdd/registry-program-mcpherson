@@ -20,10 +20,15 @@
     line1: "attended the 2026 Registry Lecture themed",
     theme: "“The Smart Registry: Leveraging AI for Efficiency, Compliance & Service Delivery”",
     line3: "on 19th November 2026.",
-    signName: "Emi’ Alawode, JP",
+    // name runs: [text, "italic" or ""]; post-nominals go on a smaller line under the name
+    signName: [["Emi’ Alawode, ", ""], ["JP", "italic"]],
+    signPost: "FISOC, FICAN, MAHEP, MCIPR",
     signTitle: "Registrar, McPherson University",
-    chairName: "Mr. Tokunbo Olakunle",
+    signSignature: "",                                  // e.g. "assets/img/sig-registrar.png" once received
+    chairName: [["Tokunbo Olakunle", ""]],
+    chairPost: "MCBA, MAUA (UK)",
     chairTitle: "Chairman, Local Organising Committee",
+    chairSignature: "assets/img/sig-chair.png",
     verifyHost: "registry-program-mcpherson.vercel.app/verify"
   };
 
@@ -156,18 +161,16 @@
     }
     ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(lx - 230, baseY); ctx.lineTo(lx + 230, baseY); ctx.stroke();
-    ctx.fillStyle = C.ink; ctx.font = "700 36px " + SANS; ctx.fillText(CERT.signName, lx, baseY + 54);
-    ctx.fillStyle = C.muted; ctx.font = "500 28px " + SANS; ctx.fillText(CERT.signTitle, lx, baseY + 94);
+    signatory(ctx, lx, baseY, CERT.signName, CERT.signPost, CERT.signTitle);
 
     // centre: LOC chairman
     if (assets.chairSignature) {
-      var ch = 120, cw2 = ch * assets.chairSignature.width / assets.chairSignature.height;
-      ctx.drawImage(assets.chairSignature, cx - cw2 / 2, baseY - ch - 10, cw2, ch);
+      var ch = 150, cw2 = ch * assets.chairSignature.width / assets.chairSignature.height;
+      ctx.drawImage(assets.chairSignature, cx - cw2 / 2, baseY - ch + 18, cw2, ch);
     }
     ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(cx - 230, baseY); ctx.lineTo(cx + 230, baseY); ctx.stroke();
-    ctx.fillStyle = C.ink; ctx.font = "700 36px " + SANS; ctx.fillText(CERT.chairName, cx, baseY + 54);
-    ctx.fillStyle = C.muted; ctx.font = "500 28px " + SANS; ctx.fillText(CERT.chairTitle, cx, baseY + 94);
+    signatory(ctx, cx, baseY, CERT.chairName, CERT.chairPost, CERT.chairTitle);
 
     // right: QR + serial
     var qs = 230, rx = W - e - 42 * MM, qx = rx - qs / 2, qy = baseY - 196;
@@ -179,13 +182,26 @@
     return canvas;
   }
 
+  // name (with italic runs), smaller post-nominals line, then role
+  function signatory(ctx, x, baseY, runs, post, title) {
+    var fonts = runs.map(function (r) { return (r[1] === "italic" ? "italic " : "") + "700 36px " + SANS; });
+    var widths = runs.map(function (r, i) { ctx.font = fonts[i]; return ctx.measureText(r[0]).width; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0), cur = x - total / 2;
+    ctx.save(); ctx.textAlign = "left"; ctx.fillStyle = C.ink;
+    runs.forEach(function (r, i) { ctx.font = fonts[i]; ctx.fillText(r[0], cur, baseY + 52); cur += widths[i]; });
+    ctx.restore();
+    var y = baseY + 52;
+    if (post) { ctx.fillStyle = C.ink; ctx.font = "500 24px " + SANS; y += 38; ctx.fillText(post, x, y); }
+    ctx.fillStyle = C.muted; ctx.font = "500 27px " + SANS; ctx.fillText(title, x, y + 42);
+  }
+
   function render(canvas, data, opts) {
     opts = opts || {};
     return ensureFonts().then(function () {
       return Promise.all([
         loadImage(opts.crestSrc || "assets/img/crest-hi.png").catch(function () { return null; }),
-        opts.signatureSrc ? loadImage(opts.signatureSrc).catch(function () { return null; }) : null,
-        opts.chairSignatureSrc ? loadImage(opts.chairSignatureSrc).catch(function () { return null; }) : null
+        (opts.signatureSrc || CERT.signSignature) ? loadImage(opts.signatureSrc || CERT.signSignature).catch(function () { return null; }) : null,
+        (opts.chairSignatureSrc || CERT.chairSignature) ? loadImage(opts.chairSignatureSrc || CERT.chairSignature).catch(function () { return null; }) : null
       ]);
     }).then(function (imgs) {
       return draw(canvas, data, { crest: imgs[0], signature: imgs[1], chairSignature: imgs[2] });
