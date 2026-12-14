@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..650;1,8..60,400..500&display=swap">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body class="cert-body">
 
@@ -32,7 +32,7 @@
   <section class="cert-hero">
     <div class="wrap">
       <h1>Verify a Certificate</h1>
-      <p class="cert-lede">Check that a Certificate of Participation for the 2nd Annual Registry Lecture of McPherson University is genuine.</p>
+      <p class="cert-lede">Check that a Certificate of Participation for the 2026 Registry Lecture of McPherson University is genuine.</p>
     </div>
   </section>
 
@@ -59,7 +59,7 @@
   </div>
 </footer>
 
-<script src="cert-lookup.js?v=1"></script>
+<script src="cert-lookup.js?v=2"></script>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -76,7 +76,7 @@
       var dds = out.querySelectorAll("dd");
       dds[1].textContent = rec.e; dds[2].textContent = rec.s;
     } else if (kind === "pending") {
-      out.innerHTML = "<p class=\"verify-badge\">Not issued yet</p><p>Certificates for the 2nd Annual Registry Lecture have not been issued yet. They become available after the lecture on 19 November 2026.</p>";
+      out.innerHTML = "<p class=\"verify-badge\">Not issued yet</p><p>Certificates for the 2026 Registry Lecture are not being issued yet. Please check back soon.</p>";
     } else {
       out.innerHTML = '<p class="verify-badge">No certificate found</p><p>No certificate matches <strong></strong>. Check the number and try again. If you believe this certificate is genuine, contact the Office of the Registrar at registrar@mcu.edu.ng.</p>';
       out.querySelector("strong").textContent = serial;
@@ -93,7 +93,8 @@
       render(res.status === "found" ? "valid" : res.status === "pending" ? "pending" : "invalid", serial, res.record);
     }).catch(function () {
       btn.disabled = false; btn.textContent = "Verify";
-      render("invalid", serial);
+      out.hidden = false; out.className = "verify-result is-invalid";
+      out.innerHTML = '<p class="verify-badge">Couldn’t check right now</p><p>Something went wrong while checking. Check your connection and try again in a few minutes.</p>';
     });
   }
 

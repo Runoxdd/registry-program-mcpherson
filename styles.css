@@ -789,3 +789,5 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .social-list--footer .social-link svg { width: 1.125rem; height: 1.125rem; }
 .social-list--footer .social-link:hover, .social-list--footer .social-link:focus-visible { background: var(--gold); border-color: var(--gold); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .social-link { transition: none; } .social-link:hover { transform: none; } }
+.cert-small { font-size: .9375rem; }
+.cert-card .btn { justify-self: start; }
