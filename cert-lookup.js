@@ -6,8 +6,8 @@
   Paste the web app URL into API_URL. Until then, pages show "not open yet".
 */
 (function () {
-  var API_URL = "";
-  var FORM_URL = "https://docs.google.com/forms/d/1itmHo3-yGG5OiMs5Y0iN0w3WzvQfFdQmkwG4kafPPRE/viewform";
+  var API_URL = "https://script.google.com/macros/s/AKfycbwmt1qPi0bTG1heMCpriRnZsEa8XwjVuLUBBaPxQaIy0rQpgxAsvNKpFPJDCJ9ba-tgng/exec";
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf5QhmsN4gH6ash5yuqY0jF9fJGRAiRC8L_70ZLGF77-rxnsw/viewform";
   var EVENT = "2026 Registry Lecture, 19 November 2026";
 
   function viaJsonp(url) {
