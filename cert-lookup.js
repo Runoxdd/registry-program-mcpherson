@@ -1,7 +1,7 @@
 /*
   Certificates are issued by the Google Form "Participant Feedback & Certificate Request".
   The form's script keeps the list and answers here as a small web app:
-    ?c=CODE    → the certificate in someone's emailed link
+    ?code=CODE → the certificate in someone's emailed link (Google reserves "c")
     ?s=SERIAL  → the verify page / QR code
   Paste the web app URL into API_URL. Until then, pages show "not open yet".
 */
@@ -35,7 +35,7 @@
     var value = String(raw || "").trim();
     if (kind === "serial") value = value.toUpperCase().replace(/\s+/g, "");
     if (!value) return Promise.resolve({ status: "not-found" });
-    return ask(kind === "code" ? "c" : "s", value).then(function (d) {
+    return ask(kind === "code" ? "code" : "s", value).then(function (d) {
       if (d && d.status === "found") return { status: "found", record: { n: d.n, s: d.s, e: EVENT } };
       if (d && d.status === "error") throw new Error("server");
       return { status: "not-found" };

@@ -155,20 +155,21 @@ function sendCertificateEmail_(sheet, rowIndex, row) {
 
 /* =========================================================
    3. Web app: the website asks for a certificate here
-      ?c=CODE   → certificate page     ?s=SERIAL → verify page
+      ?code=CODE → certificate page    ?s=SERIAL → verify page
+      (not "c": Google reserves that name and rejects the request)
    ========================================================= */
 function doGet(e) {
   var p = (e && e.parameter) || {}, out;
   try {
     var data = getSheet_().getDataRange().getValues(), hit = null;
-    if (p.c) {
-      var code = String(p.c).trim();
+    if (p.code) {
+      var code = String(p.code).trim();
       for (var i = 1; i < data.length; i++) if (String(data[i][COL.code - 1]) === code) { hit = data[i]; break; }
     } else if (p.s) {
       var s = String(p.s).trim().toUpperCase().replace(/\s+/g, "");
       for (var j = 1; j < data.length; j++) if (String(data[j][COL.serial - 1]).toUpperCase() === s) { hit = data[j]; break; }
     }
-    out = hit ? { status: "found", n: hit[COL.name - 1], s: hit[COL.serial - 1] } : { status: (p.c || p.s) ? "not-found" : "live" };
+    out = hit ? { status: "found", n: hit[COL.name - 1], s: hit[COL.serial - 1] } : { status: (p.code || p.s) ? "not-found" : "live" };
   } catch (err) {
     out = { status: "error" };
   }
