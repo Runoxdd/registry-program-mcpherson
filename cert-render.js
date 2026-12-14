@@ -163,21 +163,22 @@
     ctx.beginPath(); ctx.moveTo(lx - 230, baseY); ctx.lineTo(lx + 230, baseY); ctx.stroke();
     signatory(ctx, lx, baseY, CERT.signName, CERT.signPost, CERT.signTitle);
 
-    // centre: LOC chairman
+    // right: LOC chairman
+    var rx = W - e - 42 * MM;
     if (assets.chairSignature) {
       var ch = 150, cw2 = ch * assets.chairSignature.width / assets.chairSignature.height;
-      ctx.drawImage(assets.chairSignature, cx - cw2 / 2, baseY - ch + 18, cw2, ch);
+      ctx.drawImage(assets.chairSignature, rx - cw2 / 2, baseY - ch + 18, cw2, ch);
     }
     ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(cx - 230, baseY); ctx.lineTo(cx + 230, baseY); ctx.stroke();
-    signatory(ctx, cx, baseY, CERT.chairName, CERT.chairPost, CERT.chairTitle);
+    ctx.beginPath(); ctx.moveTo(rx - 230, baseY); ctx.lineTo(rx + 230, baseY); ctx.stroke();
+    signatory(ctx, rx, baseY, CERT.chairName, CERT.chairPost, CERT.chairTitle);
 
-    // right: QR + serial
-    var qs = 230, rx = W - e - 42 * MM, qx = rx - qs / 2, qy = baseY - 196;
+    // centre: QR + serial
+    var qs = 230, qx = cx - qs / 2, qy = baseY - 196;
     drawQR(ctx, data.verifyUrl, qx, qy, qs);
-    ctx.fillStyle = C.ink; ctx.font = "700 30px " + SANS; ctx.fillText(data.serial, rx, qy + qs + 48);
-    ctx.fillStyle = C.muted; ctx.font = "500 22px " + SANS; ctx.fillText("Scan to verify, or visit", rx, qy + qs + 84);
-    ctx.fillText(CERT.verifyHost, rx, qy + qs + 114);
+    ctx.fillStyle = C.ink; ctx.font = "700 30px " + SANS; ctx.fillText(data.serial, cx, qy + qs + 48);
+    ctx.fillStyle = C.muted; ctx.font = "500 22px " + SANS; ctx.fillText("Scan to verify, or visit", cx, qy + qs + 84);
+    ctx.fillText(CERT.verifyHost, cx, qy + qs + 114);
 
     return canvas;
   }
