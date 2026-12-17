@@ -24,7 +24,7 @@
     signName: [["Emi’ Alawode, ", ""], ["JP", "italic"]],
     signPost: "FISOC, FICAN, MAHEP, MCIPR",
     signTitle: "Registrar, McPherson University",
-    signSignature: "",                                  // e.g. "assets/img/sig-registrar.png" once received
+    signSignature: "assets/img/sig-registrar.png",
     chairName: [["Tokunbo Olakunle", ""]],
     chairPost: "MCBA, MAUA (UK)",
     chairTitle: "Chairman, Local Organising Committee",
@@ -156,8 +156,8 @@
     var lx = e + 42 * MM;
     ctx.textAlign = "center";
     if (assets.signature) {
-      var sh = 120, sw = sh * assets.signature.width / assets.signature.height;
-      ctx.drawImage(assets.signature, lx - sw / 2, baseY - sh - 10, sw, sh);
+      var sh = 100, sw = sh * assets.signature.width / assets.signature.height;
+      ctx.drawImage(assets.signature, lx - sw / 2, baseY - sh + 6, sw, sh);
     }
     ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(lx - 230, baseY); ctx.lineTo(lx + 230, baseY); ctx.stroke();
