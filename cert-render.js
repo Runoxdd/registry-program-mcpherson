@@ -163,7 +163,7 @@
     // bottom row
     var baseY = 1500;
     // left: signatory
-    var lx = e + 42 * MM;
+    var lx = W - e - 42 * MM;   // Registrar on the right
     ctx.textAlign = "center";
     if (assets.signature) {
       var sh = 100, sw = sh * assets.signature.width / assets.signature.height;
@@ -174,7 +174,7 @@
     signatory(ctx, lx, baseY, CERT.signName, CERT.signPost, CERT.signTitle);
 
     // right: LOC chairman
-    var rx = W - e - 42 * MM;
+    var rx = e + 42 * MM;       // LOC Chairman on the left
     if (assets.chairSignature) {
       var ch = 150, cw2 = ch * assets.chairSignature.width / assets.chairSignature.height;
       ctx.drawImage(assets.chairSignature, rx - cw2 / 2, baseY - ch + 18, cw2, ch);
