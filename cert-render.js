@@ -17,9 +17,11 @@
   var CERT = {
     title: "Certificate of Participation",
     lead: "This is to certify that",
-    line1: "attended the 2026 Registry Lecture themed",
-    theme: "“The Smart Registry: Leveraging AI for Efficiency, Compliance & Service Delivery”",
-    line3: "on 19th November 2026.",
+    line1: "participated in the 2026 Registry Lecture on Thursday, 19th November 2026, themed as follows:",
+    lectures: [
+      { title: "“From Files to AI: Lessons from Two Eras of University Administration”", by: "Keynote Address by Dr. Bola Adekola" },
+      { title: "“The Smart Registry: The Critical Nexus of Artificial Intelligence, Legal Intelligence and Emotional Capital”", by: "Guest Lecture by Dr. Grace Olubunmi Babalola Esq." }
+    ],
     // name runs: [text, "italic" or ""]; post-nominals go on a smaller line under the name
     signName: [["Emi’ Alawode, ", ""], ["JP", "italic"]],
     signPost: "FISOC, FICAN, MAHEP, MCIPR",
@@ -110,45 +112,53 @@
     ctx.textAlign = "center";
 
     // crest
-    var crestH = 270, crestY = 118;
+    var crestH = 240, crestY = 100;
     if (assets.crest) {
       var cw = crestH * assets.crest.width / assets.crest.height;
       ctx.drawImage(assets.crest, cx - cw / 2, crestY, cw, crestH);
     }
 
     // university name
-    ctx.fillStyle = C.ink; ctx.font = "700 64px " + SANS;
-    spaced(ctx, "McPHERSON UNIVERSITY", cx, crestY + crestH + 92, 11);
+    ctx.fillStyle = C.ink; ctx.font = "700 62px " + SANS;
+    spaced(ctx, "McPHERSON UNIVERSITY", cx, crestY + crestH + 84, 11);
     ctx.fillStyle = C.muted; ctx.font = "italic 400 30px " + SERIF;
-    ctx.fillText("Seriki Sotayo, Ogun State, Nigeria", cx, crestY + crestH + 142);
+    ctx.fillText("Seriki Sotayo, Ogun State, Nigeria", cx, crestY + crestH + 130);
 
     // title
-    ctx.fillStyle = C.ink; ctx.font = "600 118px " + SERIF;
-    ctx.fillText(CERT.title, cx, 690);
-    squares(ctx, cx, 726, 22, 10);
+    ctx.fillStyle = C.ink; ctx.font = "600 110px " + SERIF;
+    ctx.fillText(CERT.title, cx, 600);
+    squares(ctx, cx, 634, 22, 10);
 
     // lead
-    ctx.fillStyle = C.muted; ctx.font = "italic 400 44px " + SERIF;
-    ctx.fillText(CERT.lead, cx, 852);
+    ctx.fillStyle = C.muted; ctx.font = "italic 400 42px " + SERIF;
+    ctx.fillText(CERT.lead, cx, 738);
 
     // name
     var name = (data.name || "").trim();
     ctx.fillStyle = C.ink;
-    var nameSize = fitFont(ctx, name, "600", SERIF, 116, W - 2 * (e + 30 * MM), 56);
+    var nameSize = fitFont(ctx, name, "600", SERIF, 108, W - 2 * (e + 30 * MM), 56);
     ctx.font = "600 " + nameSize + "px " + SERIF;
-    ctx.fillText(name, cx, 990);
+    ctx.fillText(name, cx, 862);
     var nw = Math.max(ctx.measureText(name).width + 120, 900);
     ctx.strokeStyle = C.gold; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(cx - nw / 2, 1030); ctx.lineTo(cx + nw / 2, 1030); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - nw / 2, 898); ctx.lineTo(cx + nw / 2, 898); ctx.stroke();
 
     // body
-    ctx.fillStyle = C.text; ctx.font = "400 42px " + SERIF;
-    ctx.fillText(CERT.line1, cx, 1118);
-    ctx.fillStyle = C.steel; ctx.font = "italic 500 42px " + SERIF;
-    fitFont(ctx, CERT.theme, "italic 500", SERIF, 42, W - 2 * (e + 22 * MM), 30);
-    ctx.fillText(CERT.theme, cx, 1180);
-    ctx.fillStyle = C.text; ctx.font = "400 42px " + SERIF;
-    ctx.fillText(CERT.line3, cx, 1242);
+    var bodyW = W - 2 * (e + 18 * MM);
+    ctx.fillStyle = C.text;
+    var l1 = fitFont(ctx, CERT.line1, "400", SERIF, 40, bodyW, 30);
+    ctx.font = "400 " + l1 + "px " + SERIF;
+    ctx.fillText(CERT.line1, cx, 974);
+    var ly = 1050;
+    CERT.lectures.forEach(function (lec) {
+      ctx.fillStyle = C.steel;
+      var ts = fitFont(ctx, lec.title, "italic 500", SERIF, 40, bodyW, 28);
+      ctx.font = "italic 500 " + ts + "px " + SERIF;
+      ctx.fillText(lec.title, cx, ly);
+      ctx.fillStyle = C.muted; ctx.font = "500 27px " + SANS;
+      ctx.fillText(lec.by, cx, ly + 44);
+      ly += 118;
+    });
 
     // bottom row
     var baseY = 1500;
