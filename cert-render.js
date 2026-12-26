@@ -17,10 +17,11 @@
   var CERT = {
     title: "Certificate of Participation",
     lead: "This is to certify that",
-    line1: "participated in the 2026 Registry Lecture on Thursday, 19th November 2026, themed as follows:",
+    theme: "The Smart Registry: Leveraging AI for Efficiency, Compliance & Service Delivery",
+    line1: "participated in the 2026 Registry Lecture on Thursday, 19th November 2026, as follows:",
     lectures: [
-      { title: "“From Files to AI: Lessons from Two Eras of University Administration”", by: "Keynote Address by Dr. Bola Adekola" },
-      { title: "“The Smart Registry: The Critical Nexus of Artificial Intelligence, Legal Intelligence and Emotional Capital”", by: "Guest Lecture by Dr. Grace Olubunmi Babalola Esq." }
+      { title: "From Files to AI: Lessons from Two Eras of University Administration", by: "Keynote Address by Dr. Bola Adekola" },
+      { title: "The Smart Registry: The Critical Nexus of Artificial Intelligence, Legal Intelligence and Emotional Capital", by: "Guest Lecture by Dr. Grace Olubunmi Babalola Esq." }
     ],
     // name runs: [text, "italic" or ""]; post-nominals go on a smaller line under the name
     signName: [["Emi’ Alawode, ", ""], ["JP", "italic"]],
@@ -129,27 +130,33 @@
     ctx.fillText(CERT.title, cx, 600);
     squares(ctx, cx, 634, 22, 10);
 
+    // overarching theme
+    ctx.fillStyle = C.ink;
+    var thS = fitFont(ctx, CERT.theme, "700", SERIF, 44, W - 2 * (e + 24 * MM), 30);
+    ctx.font = "700 " + thS + "px " + SERIF;
+    ctx.fillText(CERT.theme, cx, 716);
+
     // lead
     ctx.fillStyle = C.muted; ctx.font = "italic 400 42px " + SERIF;
-    ctx.fillText(CERT.lead, cx, 738);
+    ctx.fillText(CERT.lead, cx, 802);
 
     // name
     var name = (data.name || "").trim();
     ctx.fillStyle = C.ink;
     var nameSize = fitFont(ctx, name, "600", SERIF, 108, W - 2 * (e + 30 * MM), 56);
     ctx.font = "600 " + nameSize + "px " + SERIF;
-    ctx.fillText(name, cx, 862);
+    ctx.fillText(name, cx, 918);
     var nw = Math.max(ctx.measureText(name).width + 120, 900);
     ctx.strokeStyle = C.gold; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(cx - nw / 2, 898); ctx.lineTo(cx + nw / 2, 898); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - nw / 2, 952); ctx.lineTo(cx + nw / 2, 952); ctx.stroke();
 
     // body
     var bodyW = W - 2 * (e + 18 * MM);
     ctx.fillStyle = C.text;
     var l1 = fitFont(ctx, CERT.line1, "400", SERIF, 40, bodyW, 30);
     ctx.font = "400 " + l1 + "px " + SERIF;
-    ctx.fillText(CERT.line1, cx, 974);
-    var ly = 1050;
+    ctx.fillText(CERT.line1, cx, 1022);
+    var ly = 1094;
     CERT.lectures.forEach(function (lec) {
       ctx.fillStyle = C.steel;
       var ts = fitFont(ctx, lec.title, "italic 500", SERIF, 40, bodyW, 28);
@@ -157,7 +164,7 @@
       ctx.fillText(lec.title, cx, ly);
       ctx.fillStyle = C.muted; ctx.font = "500 27px " + SANS;
       ctx.fillText(lec.by, cx, ly + 44);
-      ly += 118;
+      ly += 112;
     });
 
     // bottom row
@@ -184,7 +191,7 @@
     signatory(ctx, rx, baseY, CERT.chairName, CERT.chairPost, CERT.chairTitle);
 
     // centre: QR + serial
-    var qs = 230, qx = cx - qs / 2, qy = baseY - 196;
+    var qs = 180, qx = cx - qs / 2, qy = baseY - 146;
     drawQR(ctx, data.verifyUrl, qx, qy, qs);
     ctx.fillStyle = C.ink; ctx.font = "700 30px " + SANS; ctx.fillText(data.serial, cx, qy + qs + 48);
     ctx.fillStyle = C.muted; ctx.font = "500 22px " + SANS; ctx.fillText("Scan to verify, or visit", cx, qy + qs + 84);
