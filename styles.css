@@ -791,3 +791,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-reduced-motion: reduce) { .social-link { transition: none; } .social-link:hover { transform: none; } }
 .cert-small { font-size: .9375rem; }
 .cert-card .btn { justify-self: start; }
+
+/* ---------- "certificates are live" button ---------- */
+.btn-live { position: relative; display: inline-flex; align-items: center; gap: .5rem; animation: live-glow 2.6s ease-in-out infinite; }
+.btn-live .spark { width: 1.15em; height: 1.15em; flex: none; fill: currentColor; overflow: visible; }
+.btn-live .spark path:first-child { transform-origin: 12px 12px; animation: spark-twinkle 2.6s ease-in-out infinite; }
+.btn-live .spark-sm { transform-origin: 19.5px 4.8px; animation: spark-twinkle 2.6s ease-in-out .9s infinite; }
+@keyframes spark-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.72) rotate(20deg); opacity: .75; } }
+@keyframes live-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(223, 191, 102, .55); } 50% { box-shadow: 0 0 0 .5rem rgba(223, 191, 102, 0); } }
+@media (prefers-reduced-motion: reduce) { .btn-live, .btn-live .spark path { animation: none; } }

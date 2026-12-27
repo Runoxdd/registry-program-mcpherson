@@ -10,6 +10,10 @@
  *
  * Re-submitting with the same email keeps the same certificate number and link,
  * updates the name to the latest spelling, and re-sends the email.
+ *
+ * Only emails in the "Authorised emails" tab get a certificate. Anyone else gets a
+ * polite "not on the list" email and is saved in the "Not on list" tab. If the Registry
+ * later adds their email to "Authorised emails", they get their certificate within the hour.
  */
 
 var CONFIG = {
@@ -18,6 +22,8 @@ var CONFIG = {
   REPLY_TO: "registrar@mcu.edu.ng",
   SERIAL_PREFIX: "MCU-RL26-",
   SHEET_NAME: "Certificates",
+  AUTH_SHEET: "Authorised emails",      // only these emails get a certificate; add more by typing in this tab
+  PENDING_SHEET: "Not on list",         // form submissions from emails not on the list (re-checked hourly)
   // Leave blank to detect automatically; or paste the exact question title from the form.
   NAME_QUESTION: "",
   EMAIL_QUESTION: ""
@@ -45,6 +51,16 @@ function setup() {
   Logger.log("Name question:  " + (q.name ? '"' + q.name.getTitle() + '"' : "NOT FOUND, set CONFIG.NAME_QUESTION"));
   Logger.log("Email question: " + (q.email ? '"' + q.email.getTitle() + '"' : (form.collectsEmail() ? "(form collects emails automatically)" : "NOT FOUND, set CONFIG.EMAIL_QUESTION")));
   Logger.log("Emails left today: " + MailApp.getRemainingDailyQuota());
+}
+
+/* Run once after pasting this version: creates/updates the "Authorised emails" tab. */
+function loadAuthorisedList() {
+  var sh = authSheet_();
+  var have = {};
+  sh.getDataRange().getValues().slice(1).forEach(function (r) { have[normEmail_(r[0])] = true; });
+  var add = AUTHORISED.filter(function (e) { return !have[normEmail_(e)]; });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 1).setValues(add.map(function (e) { return [e]; }));
+  Logger.log("Authorised emails: " + (sh.getLastRow() - 1) + " (" + add.length + " added now)");
 }
 
 /* Optional: issue certificates to everyone who submitted BEFORE setup was run. */
@@ -78,6 +94,15 @@ function handleResponse_(form, response) {
     return;
   }
 
+  if (!isAuthorised_(email)) {
+    notOnList_(name, email);
+    return;
+  }
+  issueTo_(name, email);
+}
+
+function issueTo_(name, email) {
+  email = String(email).trim().toLowerCase();
   var sheet = getSheet_();
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -109,6 +134,7 @@ function handleResponse_(form, response) {
 
 /* Hourly: sends any emails that were held back by Gmail's daily limit. */
 function retryQueued() {
+  recheckNotOnList_();
   var sheet = getSheet_();
   var data = sheet.getDataRange().getValues();
   for (var i = 1; i < data.length; i++) {
@@ -178,6 +204,84 @@ function doGet(e) {
     return ContentService.createTextOutput(p.callback + "(" + json + ");").setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+/* ---------- authorised list ---------- */
+var AUTHORISED = [];  // the real list is pasted only into the Google copy of this script, never committed here
+
+function authSheet_() {
+  var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID"));
+  var sh = ss.getSheetByName(CONFIG.AUTH_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG.AUTH_SHEET);
+    sh.appendRow(["Email (one per row; add more here)"]);
+    sh.setFrozenRows(1); sh.getRange(1, 1).setFontWeight("bold"); sh.setColumnWidth(1, 360);
+    sh.getRange(2, 1, AUTHORISED.length, 1).setValues(AUTHORISED.map(function (e) { return [e]; }));
+  }
+  return sh;
+}
+
+/* Gmail ignores dots and +tags, so compare Gmail addresses without them. */
+function normEmail_(e) {
+  e = String(e || "").trim().toLowerCase();
+  var m = e.match(/^([^@]+)@(gmail\.com|googlemail\.com)$/);
+  if (m) e = m[1].split("+")[0].replace(/\./g, "") + "@gmail.com";
+  return e;
+}
+
+function isAuthorised_(email) {
+  var n = normEmail_(email), vals = authSheet_().getDataRange().getValues();
+  for (var i = 1; i < vals.length; i++) {
+    var cell = String(vals[i][0] || "");
+    var parts = cell.split(/[,;\s]+/);
+    for (var j = 0; j < parts.length; j++) if (parts[j] && normEmail_(parts[j]) === n) return true;
+  }
+  return false;
+}
+
+function pendingSheet_() {
+  var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID"));
+  var sh = ss.getSheetByName(CONFIG.PENDING_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG.PENDING_SHEET);
+    sh.appendRow(["Name", "Email", "Submitted", "Status"]);
+    sh.setFrozenRows(1); sh.getRange(1, 1, 1, 4).setFontWeight("bold");
+  }
+  return sh;
+}
+
+function notOnList_(name, email) {
+  var sh = pendingSheet_(), vals = sh.getDataRange().getValues(), n = normEmail_(email), row = 0;
+  for (var i = 1; i < vals.length; i++) if (normEmail_(vals[i][1]) === n) { row = i + 1; break; }
+  if (row) sh.getRange(row, 1, 1, 3).setValues([[name, email, new Date()]]);
+  else { sh.appendRow([name, email, new Date(), "waiting"]); row = sh.getLastRow(); }
+  if (MailApp.getRemainingDailyQuota() < 1) { sh.getRange(row, 4).setValue("waiting (no reply sent: daily limit)"); return; }
+  var text =
+    "Dear " + name + ",\n\n" +
+    "Thank you for filling the Participant Feedback & Certificate Request form for the 2026 Registry Lecture of McPherson University.\n\n" +
+    "We could not find " + email + " on the list of registered participants, so we could not issue a certificate to this address yet.\n\n" +
+    "If you attended, please fill the form again using the email address you registered with. Or reply to this email with your full name and institution, and the Registry will check and send your certificate.\n\n" +
+    "Office of the Registrar\nMcPherson University, Seriki Sotayo, Ogun State";
+  try {
+    MailApp.sendEmail({ to: email, subject: "Your certificate request: 2026 Registry Lecture, McPherson University", body: text, name: CONFIG.SENDER_NAME, replyTo: CONFIG.REPLY_TO });
+    sh.getRange(row, 4).setValue("waiting (told not on list)");
+  } catch (err) {
+    sh.getRange(row, 4).setValue("waiting (reply failed: " + err.message + ")");
+  }
+}
+
+/* Hourly: anyone in "Not on list" whose email has since been added gets their certificate. */
+function recheckNotOnList_() {
+  var sh = pendingSheet_(), vals = sh.getDataRange().getValues(), form = null;
+  for (var i = vals.length - 1; i >= 1; i--) {
+    var status = String(vals[i][3]);
+    if (status.indexOf("issued") === 0) continue;
+    if (isAuthorised_(vals[i][1])) {
+      issueTo_(vals[i][0], vals[i][1]);
+      sh.getRange(i + 1, 4).setValue("issued " + Utilities.formatDate(new Date(), "Africa/Lagos", "d MMM yyyy, HH:mm"));
+    }
+  }
 }
 
 /* ---------- helpers ---------- */
