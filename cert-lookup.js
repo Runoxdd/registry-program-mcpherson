@@ -38,7 +38,7 @@
     return ask(kind === "code" ? "code" : "s", value).then(function (d) {
       if (d && d.status === "found") {
         var w = d.w || "";
-        return { status: "found", record: { n: d.n, s: d.s, w: w, e: w ? w + " · Maiden McPherson University Registry Week, 16–20 November 2026" : EVENT } };
+        return { status: "found", record: { n: d.n, s: d.s, w: w, e: w ? w.split(/\s*\|\s*/).join("; ") + ". Maiden McPherson University Registry Week, 16–20 November 2026" : EVENT } };
       }
       if (d && d.status === "error") throw new Error("server");
       return { status: "not-found" };

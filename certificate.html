@@ -90,8 +90,8 @@
 </footer>
 
 <script src="assets/vendor/qrcode.js"></script>
-<script src="cert-render.js?v=9"></script>
-<script src="cert-lookup.js?v=7"></script>
+<script src="cert-render.js?v=10"></script>
+<script src="cert-lookup.js?v=8"></script>
 <script>
 (function () {
   var SITE = "https://registry-program-mcpherson.vercel.app";
@@ -110,7 +110,7 @@
       current = res.record;
       $("found-name").textContent = current.n;
       $("found-serial").textContent = current.s;
-      if (current.w) { $("found-ws").textContent = "Workshop: " + current.w; $("found-ws").hidden = false; }
+      if (current.w) { var nw = current.w.split("|").length; $("found-ws").textContent = "Registry Week workshop certificate · " + nw + " workshop" + (nw > 1 ? "s" : ""); $("found-ws").hidden = false; }
       show("state-found");
       return MCUCert.render($("cert-canvas"), {
         name: current.n, serial: current.s, workshop: current.w,

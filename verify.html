@@ -59,7 +59,7 @@
   </div>
 </footer>
 
-<script src="cert-lookup.js?v=7"></script>
+<script src="cert-lookup.js?v=8"></script>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -70,7 +70,7 @@
     if (kind === "valid") {
       out.innerHTML = '<p class="verify-badge">Valid certificate</p><h2></h2><dl class="verify-dl">' +
         '<div><dt>Certificate</dt><dd>Certificate of Participation</dd></div>' +
-        '<div><dt>' + (rec.w ? 'Workshop' : 'Event') + '</dt><dd></dd></div><div><dt>Certificate No.</dt><dd></dd></div>' +
+        '<div><dt>' + (rec.w ? 'Workshop(s)' : 'Event') + '</dt><dd></dd></div><div><dt>Certificate No.</dt><dd></dd></div>' +
         '<div><dt>Issued by</dt><dd>Office of the Registrar, McPherson University</dd></div></dl>';
       out.querySelector("h2").textContent = rec.n;
       var dds = out.querySelectorAll("dd");

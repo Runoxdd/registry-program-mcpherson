@@ -11,7 +11,7 @@
     paper: "#FFFFFF", gold: "#C9A24A", goldDeep: "#8C6A1F", text: "#14223A", muted: "#52617A",
     red: "#E2232A", yellow: "#FFE600", indigo: "#36347F", magenta: "#C455A0",
     // workshop certificates
-    emeraldDeep: "#0A3F36", emerald: "#11705B", jade: "#79C6A9", mintLine: "#B9E0D0"
+    plumDeep: "#211E55", plum: "#36347F", lilac: "#C455A0", sun: "#F2CF3D"
   };
   var SERIF = '"Source Serif 4", Georgia, "Times New Roman", serif';
   var SANS = '"Archivo", "Helvetica Neue", Arial, sans-serif';
@@ -36,8 +36,7 @@
     chairSignature: "assets/img/sig-chair.png",
     verifyHost: "registry-program-mcpherson.vercel.app/verify",
     workshop: {
-      label: "MAIDEN REGISTRY WEEK WORKSHOP",
-      line1: "participated in the workshop",
+      line1: "participated in the following workshop(s):",
       line3: "held during the Maiden McPherson University Registry Week, 16th–20th November 2026."
     }
   };
@@ -114,37 +113,37 @@
     return { size: Math.max(size, min), lines: lines };
   }
 
-  // workshop frame: emerald band with a woven lattice, jade + ink hairlines, crest-colour corner diamonds
+  // workshop frame: deep purple band with a woven lattice, yellow + purple hairlines, crest-colour corner diamonds
   function workshopFrame(ctx) {
     var b = 11 * MM;
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(b, b, W - 2 * b, H - 2 * b); ctx.clip("evenodd");
-    ctx.fillStyle = C.emeraldDeep; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.plumDeep; ctx.fillRect(0, 0, W, H);
     // woven lattice: two families of diagonals, plus a finer offset set
-    ctx.lineWidth = 2; ctx.strokeStyle = "rgba(121,198,169,0.34)";
+    ctx.lineWidth = 2; ctx.strokeStyle = "rgba(196,85,160,0.42)";
     var step = 26;
     for (var d = -H; d < W + H; d += step) {
       ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + H, H); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(d, H); ctx.lineTo(d + H, 0); ctx.stroke();
     }
-    ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,0.10)";
+    ctx.lineWidth = 1; ctx.strokeStyle = "rgba(242,207,61,0.16)";
     for (var d2 = -H + step / 2; d2 < W + H; d2 += step) {
       ctx.beginPath(); ctx.moveTo(d2, 0); ctx.lineTo(d2 + H, H); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(d2, H); ctx.lineTo(d2 + H, 0); ctx.stroke();
     }
     ctx.restore();
     // edge lines on the band
-    ctx.strokeStyle = C.jade; ctx.lineWidth = 3;
+    ctx.strokeStyle = C.sun; ctx.lineWidth = 3;
     ctx.strokeRect(1.6 * MM, 1.6 * MM, W - 3.2 * MM, H - 3.2 * MM);
-    ctx.strokeStyle = C.jade; ctx.lineWidth = 5;
+    ctx.strokeStyle = C.sun; ctx.lineWidth = 5;
     ctx.strokeRect(b, b, W - 2 * b, H - 2 * b);
-    ctx.strokeStyle = C.emerald; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = C.plum; ctx.lineWidth = 1.5;
     ctx.strokeRect(b + 2.2 * MM, b + 2.2 * MM, W - 2 * (b + 2.2 * MM), H - 2 * (b + 2.2 * MM));
     // corner ornaments in the crest colours
     var cols = [C.red, C.yellow, C.indigo, C.magenta];
     [[b, b], [W - b, b], [b, H - b], [W - b, H - b]].forEach(function (pt, i) {
-      diamond(ctx, pt[0], pt[1], 30, C.emeraldDeep);
-      diamond(ctx, pt[0], pt[1], 26, C.jade);
+      diamond(ctx, pt[0], pt[1], 30, C.plumDeep);
+      diamond(ctx, pt[0], pt[1], 26, C.sun);
       diamond(ctx, pt[0], pt[1], 17, "#FFFFFF");
       diamond(ctx, pt[0], pt[1], 12, cols[i]);
     });
@@ -167,7 +166,7 @@
 
     var isWs = !!data.workshop;
     var e = 6 * MM;
-    var accent = isWs ? C.jade : C.gold;
+    var accent = isWs ? C.sun : C.gold;
     if (isWs) workshopFrame(ctx);
     else {
       // frame: navy edge, gold hairline, navy hairline
@@ -183,7 +182,7 @@
     ctx.textAlign = "center";
 
     // crest
-    var crestH = isWs ? 220 : 240, crestY = isWs ? 116 : 100;
+    var crestH = isWs ? 216 : 240, crestY = isWs ? 118 : 100;
     if (assets.crest) {
       var cw = crestH * assets.crest.width / assets.crest.height;
       ctx.drawImage(assets.crest, cx - cw / 2, crestY, cw, crestH);
@@ -200,18 +199,7 @@
     ctx.fillText(CERT.title, cx, 600);
     squares(ctx, cx, 634, 22, 10);
 
-    if (isWs) {
-      // workshop label with leaf rules either side
-      ctx.fillStyle = C.emerald; ctx.font = "700 32px " + SANS;
-      spaced(ctx, CERT.workshop.label, cx, 716, 8);
-      var lw = 0; for (var k = 0; k < CERT.workshop.label.length; k++) lw += ctx.measureText(CERT.workshop.label[k]).width + 8;
-      ctx.strokeStyle = C.jade; ctx.lineWidth = 3;
-      [-1, 1].forEach(function (side) {
-        var x0 = cx + side * (lw / 2 + 30), x1 = cx + side * (lw / 2 + 150);
-        ctx.beginPath(); ctx.moveTo(x0, 705); ctx.lineTo(x1, 705); ctx.stroke();
-        diamond(ctx, x0 + side * 4, 705, 9, C.emerald);
-      });
-    } else {
+    {
       // overarching theme
       ctx.fillStyle = C.ink;
       var thS = fitFont(ctx, CERT.theme, "700", SERIF, 44, W - 2 * (e + 24 * MM), 30);
@@ -221,31 +209,49 @@
 
     // lead
     ctx.fillStyle = C.muted; ctx.font = "italic 400 42px " + SERIF;
-    ctx.fillText(CERT.lead, cx, 802);
+    ctx.fillText(CERT.lead, cx, isWs ? 790 : 802);
 
     // name
     var name = (data.name || "").trim();
     ctx.fillStyle = C.ink;
-    var nameSize = fitFont(ctx, name, "600", SERIF, 108, W - 2 * (e + 30 * MM), 56);
+    var nameSize = fitFont(ctx, name, "600", SERIF, isWs ? 100 : 108, W - 2 * (e + 30 * MM), 56);
     ctx.font = "600 " + nameSize + "px " + SERIF;
-    ctx.fillText(name, cx, 918);
+    ctx.fillText(name, cx, isWs ? 892 : 918);
     var nw = Math.max(ctx.measureText(name).width + 120, 900);
     ctx.strokeStyle = accent; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(cx - nw / 2, 952); ctx.lineTo(cx + nw / 2, 952); ctx.stroke();
+    var uy = isWs ? 924 : 952; ctx.beginPath(); ctx.moveTo(cx - nw / 2, uy); ctx.lineTo(cx + nw / 2, uy); ctx.stroke();
 
     // body
     var bodyW = W - 2 * (e + 18 * MM);
     if (isWs) {
       ctx.fillStyle = C.text; ctx.font = "400 40px " + SERIF;
-      ctx.fillText(CERT.workshop.line1, cx, 1022);
-      var wsLines = wrap(ctx, data.workshop, "italic 600", SERIF, 54, W - 2 * (e + 26 * MM), 2, 38);
-      ctx.fillStyle = C.emerald; ctx.font = "italic 600 " + wsLines.size + "px " + SERIF;
-      var wy = 1102;
-      wsLines.lines.forEach(function (t) { ctx.fillText(t, cx, wy); wy += Math.round(wsLines.size * 1.22); });
+      ctx.fillText(CERT.workshop.line1, cx, 1016);
+      var items = String(data.workshop).split(/\s*\|\s*/).filter(Boolean);
+      var n = items.length, fs = n <= 1 ? 48 : n === 2 ? 42 : n === 3 ? 38 : 34;
+      var gap = Math.round(fs * (n >= 4 ? 1.55 : 1.75)), maxW = W - 2 * (e + 20 * MM);
+      var wy = 1016 + 36 + fs;
+      items.forEach(function (it) {
+        var m = it.match(/^(.*?)\s*[\(\-–]\s*(By [^)]+)\)?\s*$/i), title = m ? m[1] : it, by = m ? "(" + m[2] + ")" : "";
+        var ts = fs, bs;
+        do {
+          bs = Math.round(ts * 0.62);
+          ctx.font = "italic 600 " + ts + "px " + SERIF; var tw = ctx.measureText(title).width;
+          ctx.font = "500 " + bs + "px " + SANS; var bw = by ? ctx.measureText("  " + by).width : 0;
+          ts -= 1;
+        } while (tw + bw > maxW && ts > 24);
+        ts += 1;
+        var total = tw + bw, x0 = cx - total / 2 + 14;
+        diamond(ctx, x0 - 26, wy - ts * 0.33, 7, C.lilac);
+        ctx.save(); ctx.textAlign = "left";
+        ctx.fillStyle = C.plum; ctx.font = "italic 600 " + ts + "px " + SERIF; ctx.fillText(title, x0, wy);
+        if (by) { ctx.fillStyle = C.muted; ctx.font = "500 " + bs + "px " + SANS; ctx.fillText("  " + by, x0 + tw, wy); }
+        ctx.restore();
+        wy += gap;
+      });
       ctx.fillStyle = C.text;
-      var l3 = fitFont(ctx, CERT.workshop.line3, "400", SERIF, 38, bodyW, 28);
+      var l3 = fitFont(ctx, CERT.workshop.line3, "400", SERIF, 36, bodyW, 26);
       ctx.font = "400 " + l3 + "px " + SERIF;
-      ctx.fillText(CERT.workshop.line3, cx, wy + 14);
+      ctx.fillText(CERT.workshop.line3, cx, wy - gap + Math.round(fs * (n >= 4 ? 2.05 : 1.6)) + 4);
     } else {
     ctx.fillStyle = C.text;
     var l1 = fitFont(ctx, CERT.line1, "400", SERIF, 40, bodyW, 30);
@@ -264,7 +270,7 @@
     }
 
     // bottom row
-    var baseY = isWs ? 1478 : 1500;
+    var baseY = isWs ? 1490 : 1500;
     // left: signatory
     var lx = W - e - 42 * MM;   // Registrar on the right
     ctx.textAlign = "center";
@@ -325,7 +331,7 @@
   function toPdf(canvas, filename, workshop) {
     var doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
     doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 297, 210);
-    doc.setProperties({ title: workshop ? "Certificate of Participation, " + workshop + " (Registry Week workshop)" : "Certificate of Participation, 2026 Registry Lecture", creator: "McPherson University Registry" });
+    doc.setProperties({ title: workshop ? "Certificate of Participation, Maiden Registry Week workshops" : "Certificate of Participation, 2026 Registry Lecture", creator: "McPherson University Registry" });
     doc.save(filename);
   }
 
