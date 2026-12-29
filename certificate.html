@@ -34,7 +34,7 @@
   <section class="cert-hero">
     <div class="wrap">
       <h1>Download Your Certificate</h1>
-      <p class="cert-lede">Certificate of Participation for the 2026 Registry Lecture, <em>The Smart Registry</em>, 19 November 2026.</p>
+      <p class="cert-lede">Certificates of Participation for the 2026 Registry Lecture, <em>The Smart Registry</em> (19 November 2026), and the Maiden Registry Week workshops.</p>
     </div>
   </section>
 
@@ -68,6 +68,7 @@
         <div>
           <p class="cert-found-label">Certificate found</p>
           <h2 id="found-name"></h2>
+          <p class="cert-serial" id="found-ws" hidden></p>
           <p class="cert-serial">Certificate No. <span id="found-serial"></span></p>
         </div>
         <div class="cert-actions">
@@ -89,8 +90,8 @@
 </footer>
 
 <script src="assets/vendor/qrcode.js"></script>
-<script src="cert-render.js?v=8"></script>
-<script src="cert-lookup.js?v=5"></script>
+<script src="cert-render.js?v=9"></script>
+<script src="cert-lookup.js?v=7"></script>
 <script>
 (function () {
   var SITE = "https://registry-program-mcpherson.vercel.app";
@@ -109,9 +110,10 @@
       current = res.record;
       $("found-name").textContent = current.n;
       $("found-serial").textContent = current.s;
+      if (current.w) { $("found-ws").textContent = "Workshop: " + current.w; $("found-ws").hidden = false; }
       show("state-found");
       return MCUCert.render($("cert-canvas"), {
-        name: current.n, serial: current.s,
+        name: current.n, serial: current.s, workshop: current.w,
         verifyUrl: SITE + "/verify?id=" + encodeURIComponent(current.s)
       });
     }).catch(function () {
@@ -135,7 +137,7 @@
     var b = this; b.disabled = true; b.textContent = "Preparing PDF…";
     loadPdfLib().then(function () {
       var safe = current.n.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      MCUCert.toPdf($("cert-canvas"), "McU-Registry-Lecture-2026-Certificate-" + safe + ".pdf");
+      MCUCert.toPdf($("cert-canvas"), (current.w ? "McU-Registry-Week-2026-Workshop-Certificate-" : "McU-Registry-Lecture-2026-Certificate-") + safe + ".pdf", current.w);
       b.disabled = false; b.textContent = "Download PDF";
     }).catch(function () {
       b.disabled = false; b.textContent = "Download PDF";

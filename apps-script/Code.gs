@@ -21,6 +21,8 @@ var CONFIG = {
   SENDER_NAME: "McU Registry Lecture",
   REPLY_TO: "registrar@mcu.edu.ng",
   SERIAL_PREFIX: "MCU-RL26-",
+  WS_PREFIX: "MCU-RW26-",               // workshop certificates (Registry Week)
+  WORKSHOP_SHEET: "Workshops",          // paste Name | Email | Workshop here, one row per person per workshop
   SHEET_NAME: "Certificates",
   AUTH_SHEET: "Authorised emails",      // only these emails get a certificate; add more by typing in this tab
   PENDING_SHEET: "Not on list",         // form submissions from emails not on the list (re-checked hourly)
@@ -29,8 +31,8 @@ var CONFIG = {
   EMAIL_QUESTION: ""
 };
 
-var HEADERS = ["Certificate No.", "Name", "Email", "Code", "First issued", "Last updated", "Email status"];
-var COL = { serial: 1, name: 2, email: 3, code: 4, first: 5, updated: 6, status: 7 };
+var HEADERS = ["Certificate No.", "Name", "Email", "Code", "First issued", "Last updated", "Email status", "Workshop"];
+var COL = { serial: 1, name: 2, email: 3, code: 4, first: 5, updated: 6, status: 7, workshop: 8 };
 
 /* =========================================================
    1. Run this ONCE from the editor (select "setup", click Run)
@@ -111,7 +113,7 @@ function issueTo_(name, email) {
     var data = sheet.getDataRange().getValues();
     var now = new Date();
     for (var i = 1; i < data.length; i++) {
-      if (String(data[i][COL.email - 1]).toLowerCase() === email) { rowIndex = i + 1; break; }
+      if (String(data[i][COL.email - 1]).toLowerCase() === email && !String(data[i][COL.workshop - 1] || "")) { rowIndex = i + 1; break; }
     }
     if (rowIndex) {
       sheet.getRange(rowIndex, COL.name).setValue(name);
@@ -125,7 +127,7 @@ function issueTo_(name, email) {
       rowIndex = sheet.getLastRow();
     }
     SpreadsheetApp.flush();
-    row = sheet.getRange(rowIndex, 1, 1, HEADERS.length).getValues()[0];
+    row = sheet.getRange(rowIndex, 1, 1, COL.status).getValues()[0];
   } finally {
     lock.releaseLock();
   }
@@ -148,6 +150,8 @@ function retryQueued() {
 
 function sendCertificateEmail_(sheet, rowIndex, row) {
   var serial = row[COL.serial - 1], name = row[COL.name - 1], email = row[COL.email - 1], code = row[COL.code - 1];
+  var ws = String(sheet.getRange(rowIndex, COL.workshop).getValue() || "");
+  if (ws) { sendWorkshopEmail_(sheet, name, email, [{ row: rowIndex, serial: serial, code: code, workshop: ws }]); return; }
   if (MailApp.getRemainingDailyQuota() < 1) {
     sheet.getRange(rowIndex, COL.status).setValue("queued (daily email limit), retries hourly");
     return;
@@ -195,7 +199,7 @@ function doGet(e) {
       var s = String(p.s).trim().toUpperCase().replace(/\s+/g, "");
       for (var j = 1; j < data.length; j++) if (String(data[j][COL.serial - 1]).toUpperCase() === s) { hit = data[j]; break; }
     }
-    out = hit ? { status: "found", n: hit[COL.name - 1], s: hit[COL.serial - 1] } : { status: (p.code || p.s) ? "not-found" : "live" };
+    out = hit ? { status: "found", n: hit[COL.name - 1], s: hit[COL.serial - 1], w: String(hit[COL.workshop - 1] || "") } : { status: (p.code || p.s) ? "not-found" : "live" };
   } catch (err) {
     out = { status: "error" };
   }
@@ -206,6 +210,123 @@ function doGet(e) {
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 
+
+/* =========================================================
+   4. Workshop certificates (Registry Week)
+      Paste the list into the "Workshops" tab (Name | Email | Workshop),
+      one row per person per workshop, then run issueWorkshopCertificates.
+      Running it again only emails people who haven't been emailed yet.
+   ========================================================= */
+function issueWorkshopCertificates() {
+  var ws = workshopSheet_(), vals = ws.getDataRange().getValues();
+  if (vals.length < 2) {
+    Logger.log('The "Workshops" tab is ready in the Certificates sheet. Paste Name | Email | Workshop from row 2 (one row per person per workshop), then run this again.');
+    return;
+  }
+  var sheet = getSheet_();
+  if (!String(sheet.getRange(1, COL.workshop).getValue())) sheet.getRange(1, COL.workshop).setValue("Workshop").setFontWeight("bold");
+
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  var toSend = {}, counts = {}, counted = {}, skipped = 0;
+  try {
+    var data = sheet.getDataRange().getValues(), serials = {}, now = new Date();
+    for (var j = 1; j < data.length; j++) serials[data[j][COL.serial - 1]] = true;
+    for (var i = 1; i < vals.length; i++) {
+      var name = tidyName_(vals[i][0]), email = String(vals[i][1] || "").trim().toLowerCase(), w = normWorkshop_(vals[i][2]);
+      if (!name && !email && !w) continue;
+      if (!name || !w || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { ws.getRange(i + 1, 4).setValue("skipped: missing or bad name/email/workshop"); skipped++; continue; }
+      var rowIndex = 0, status = "";
+      for (var k = 1; k < data.length; k++) {
+        if (String(data[k][COL.email - 1]).toLowerCase() === email && String(data[k][COL.workshop - 1] || "") === w) { rowIndex = k + 1; status = String(data[k][COL.status - 1]); break; }
+      }
+      var serial, code;
+      if (rowIndex) {
+        sheet.getRange(rowIndex, COL.name).setValue(name);
+        serial = data[rowIndex - 1][COL.serial - 1]; code = data[rowIndex - 1][COL.code - 1];
+      } else {
+        do { serial = CONFIG.WS_PREFIX + randomString_(6); } while (serials[serial]);
+        serials[serial] = true; code = randomString_(20);
+        sheet.appendRow([serial, name, email, code, now, now, "new", w]);
+        rowIndex = sheet.getLastRow(); status = "new";
+        data.push([serial, name, email, code, now, now, "new", w]);
+      }
+      ws.getRange(i + 1, 4).setValue(serial);
+      if (!counted[email + "|" + w]) { counted[email + "|" + w] = true; counts[w] = (counts[w] || 0) + 1; }
+      if (status.indexOf("sent") !== 0 && !(toSend[email] && toSend[email].items.some(function (x) { return x.serial === serial; }))) {
+        (toSend[email] = toSend[email] || { name: name, items: [] }).items.push({ row: rowIndex, serial: serial, code: code, workshop: w });
+      }
+    }
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+
+  var sent = 0, held = 0;
+  Object.keys(toSend).forEach(function (email) {
+    var r = sendWorkshopEmail_(sheet, toSend[email].name, email, toSend[email].items);
+    if (r) sent++; else held++;
+  });
+  Logger.log("Workshop names used (check these look right):");
+  Object.keys(counts).forEach(function (w) { Logger.log("  " + counts[w] + " × " + w); });
+  Logger.log("Emails sent now: " + sent + (held ? " · held for later (daily limit or error, retried hourly): " + held : "") + (skipped ? " · rows skipped: " + skipped : ""));
+}
+
+function sendWorkshopEmail_(sheet, name, email, items) {
+  if (MailApp.getRemainingDailyQuota() < 1) {
+    items.forEach(function (it) { sheet.getRange(it.row, COL.status).setValue("queued (daily email limit), retries hourly"); });
+    return false;
+  }
+  var many = items.length > 1;
+  var subject = many ? "Your Registry Week workshop certificates, McPherson University" : "Your workshop certificate: " + items[0].workshop + ", McPherson University";
+  var listText = items.map(function (it) {
+    return "- " + it.workshop + "\n  " + CONFIG.SITE_URL + "/certificate?c=" + encodeURIComponent(it.code) + "\n  Certificate No.: " + it.serial;
+  }).join("\n\n");
+  var listHtml = items.map(function (it) {
+    var link = CONFIG.SITE_URL + "/certificate?c=" + encodeURIComponent(it.code);
+    return '<div style="border:1px solid #B9E0D0;border-left:4px solid #11705B;border-radius:4px;padding:14px 16px;margin:0 0 14px">' +
+      '<p style="margin:0 0 6px;font-style:italic;color:#11705B;font-weight:bold">' + esc_(it.workshop) + "</p>" +
+      '<p style="margin:0 0 10px;font-family:Arial,sans-serif;font-size:13px;color:#4a5568">Certificate No. <strong style="color:#0C1C35">' + esc_(it.serial) + "</strong></p>" +
+      '<a href="' + link + '" style="background:#11705B;color:#fff;font-family:Arial,sans-serif;font-weight:bold;text-decoration:none;padding:10px 18px;border-radius:4px;display:inline-block">View and download</a></div>';
+  }).join("");
+  var intro = "Thank you for taking part in the workshop" + (many ? "s" : "") + " held during the Maiden McPherson University Registry Week (16th to 20th November 2026).";
+  var text = "Dear " + name + ",\n\n" + intro + "\n\nYour Certificate" + (many ? "s" : "") + " of Participation " + (many ? "are" : "is") + " ready. Open the link" + (many ? "s" : "") + " below to view and download:\n\n" + listText +
+    "\n\nName spelt wrongly? Reply to this email with the correct spelling.\n\nOffice of the Registrar\nMcPherson University, Seriki Sotayo, Ogun State";
+  var html = '<div style="font-family:Georgia,serif;color:#0C1C35;max-width:560px;margin:0 auto;line-height:1.55">' +
+    '<div style="border-top:4px solid #11705B;padding:24px 0 8px"><p style="font-family:Arial,sans-serif;font-weight:bold;letter-spacing:.12em;font-size:12px;color:#11705B;margin:0">McPHERSON UNIVERSITY · REGISTRY WEEK WORKSHOP' + (many ? "S" : "") + "</p></div>" +
+    "<p>Dear " + esc_(name) + ",</p><p>" + intro + "</p><p>Your <strong>Certificate" + (many ? "s" : "") + " of Participation</strong> " + (many ? "are" : "is") + " ready:</p>" + listHtml +
+    '<p style="font-size:14px;color:#4a5568">Name spelt wrongly? Reply to this email with the correct spelling.</p>' +
+    '<p style="font-size:14px;color:#4a5568;border-top:1px solid #e2e8f0;padding-top:16px;margin-top:28px">Office of the Registrar<br>McPherson University, Seriki Sotayo, Ogun State</p></div>';
+  try {
+    MailApp.sendEmail({ to: email, subject: subject, body: text, htmlBody: html, name: CONFIG.SENDER_NAME, replyTo: CONFIG.REPLY_TO });
+    var stamp = "sent " + Utilities.formatDate(new Date(), "Africa/Lagos", "d MMM yyyy, HH:mm");
+    items.forEach(function (it) { sheet.getRange(it.row, COL.status).setValue(stamp); });
+    return true;
+  } catch (err) {
+    items.forEach(function (it) { sheet.getRange(it.row, COL.status).setValue("failed: " + err.message + " (retries hourly)"); });
+    return false;
+  }
+}
+
+function workshopSheet_() {
+  var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID"));
+  var sh = ss.getSheetByName(CONFIG.WORKSHOP_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG.WORKSHOP_SHEET);
+    sh.appendRow(["Name (as it should appear)", "Email", "Workshop", "Certificate No. (filled in by the script)"]);
+    sh.setFrozenRows(1); sh.getRange(1, 1, 1, 4).setFontWeight("bold");
+    sh.setColumnWidth(1, 260); sh.setColumnWidth(2, 260); sh.setColumnWidth(3, 420); sh.setColumnWidth(4, 220);
+  }
+  return sh;
+}
+
+/* Maps the many ways a workshop might be written to its official title. */
+function normWorkshop_(raw) {
+  var t = String(raw || "").replace(/\s+/g, " ").trim(), l = t.toLowerCase();
+  if (!t) return "";
+  if (/artificial intelligence for work|ai for work/.test(l)) return "Artificial Intelligence for Work & Business";
+  if (/smart university registry|digital workflows/.test(l)) return "The Smart University Registry: Using AI, Digital Workflows and Data to Work Faster, Serve Better and Make Smarter Decisions";
+  if (/introduc.*regix|regix.*introduc/.test(l)) return "Introducing the Registry Automation Solution (REGIX)";
+  if (/working with.*regix|regix.*working/.test(l)) return "Working with the Registry Automation Solution (REGIX)";
+  return t.replace(/\s+(I|II|III|1|2|3)$/, "");
+}
 
 /* ---------- authorised list ---------- */
 var AUTHORISED = [];  // the real list is pasted only into the Google copy of this script, never committed here
